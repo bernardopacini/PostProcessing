@@ -2,6 +2,7 @@
 import os
 import argparse
 import glob
+import warnings
 
 # Paraview imports
 import paraview.simple as paraview
@@ -101,12 +102,12 @@ def extract_geometry(input_file=None, output_directory="./", patches="group/wall
             "Temporary geometry files exist, remove all Temp<#>.stl files or run with overwrite set to True."
         )
     elif temp_file_exists:
-        print("Warning: Overwriting existing temporary geometry files.")
+        warnings.warn("Overwriting existing temporary geometry files.", UserWarning, stacklevel=2)
 
     if os.path.exists(geometry_file) and not overwrite:
         raise RuntimeError("Geometry file exists, remove the Geometry.stl file or run with overwrite=True.")
     elif os.path.exists(geometry_file):
-        print("Warning: Overwriting existing geometry file.")
+        warnings.warn("Overwriting existing geometry file.", UserWarning, stacklevel=2)
 
     # Import case
     paraviewfoam = paraview.OpenFOAMReader(registrationName="paraview.foam", FileName=os.path.abspath(input_file))

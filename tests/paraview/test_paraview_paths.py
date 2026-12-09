@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+import warnings
 from unittest.mock import MagicMock
 
 from parameterized import parameterized
@@ -124,9 +125,16 @@ class TestExtractGeometry(unittest.TestCase):
         # A real boolean was previously not accepted, only the string "True"
         for filename in ["Temp.stl", "Geometry.stl"]:
             open(os.path.join(self.tmp_dir, filename), "w").close()
-        with contextlib.redirect_stdout(io.StringIO()):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
             self.geometry.extract_geometry(input_file="case.foam", output_directory=self.tmp_dir, overwrite=overwrite)
         self.assertEqual(os.path.getsize(os.path.join(self.tmp_dir, "Geometry.stl")), len("solid"))
+
+        # Overwriting is reported with warnings rather than printed
+        messages = [str(w.message) for w in caught if issubclass(w.category, UserWarning)]
+        self.assertEqual(
+            messages, ["Overwriting existing temporary geometry files.", "Overwriting existing geometry file."]
+        )
 
     def test_output_directory_with_glob_characters(self):
         directory = os.path.join(self.tmp_dir, "run[1]")
