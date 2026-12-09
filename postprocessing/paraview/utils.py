@@ -1,6 +1,36 @@
 import numpy as np
 
 
+def str_to_bool(value):
+    """
+    Convert a boolean, or a string such as "True" or "false", to a boolean. This is useful as the ``type`` of a
+    command line argument, since ``bool("False")`` is True.
+
+    Parameters
+    ----------
+    value : bool or str
+        Value to convert. Strings are case insensitive and can be true/false, yes/no, y/n, t/f, or 1/0.
+
+    Returns
+    -------
+    bool
+        The corresponding boolean.
+
+    Raises
+    ------
+    ValueError
+        If the value is not a boolean or a recognized string.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        if value.strip().lower() in ("true", "t", "yes", "y", "1"):
+            return True
+        if value.strip().lower() in ("false", "f", "no", "n", "0"):
+            return False
+    raise ValueError(f"Cannot interpret {value!r} as a boolean, use True or False.")
+
+
 def sort_airfoil(coords, arclen):
     """
     Airfoil slices from Paraview are typically well sorted because they follow
@@ -189,6 +219,9 @@ def find_te(coords):
         print(
             "Warning: found more than 2 trailing edge point candidates. Selecting the points with the largest X values."
         )
+        # TODO: Verify this selection. np.argsort returns positions within the candidate subset, not indices into
+        # coords, so this may select the wrong points. The likely fix is
+        # te_candidates = te_candidates[np.argsort(coords[te_candidates, 0])[-2:]]
         te_candidates = np.argsort(coords[te_candidates, 0])[-2:]
 
     if coords[te_candidates[0], 1] < coords[te_candidates[1], 1]:

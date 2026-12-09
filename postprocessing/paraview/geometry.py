@@ -7,6 +7,7 @@ import glob
 import paraview.simple as paraview
 
 # Internal Imports
+import postprocessing.paraview.utils as pv_utils
 
 
 def extract_geometry_cmd():
@@ -35,14 +36,14 @@ def extract_geometry_parser():
     parser.add_argument(
         "-i",
         "--input_file",
-        help="Relative path to input file.",
+        help="Path to input file.",
         type=str,
         default="",
     )
     parser.add_argument(
         "-o",
         "--output_directory",
-        help="Relative path to output directory. Default is ./",
+        help="Path to output directory. Default is ./",
         type=str,
         default="./",
     )
@@ -57,14 +58,17 @@ def extract_geometry_parser():
     parser.add_argument(
         "-ow",
         "--overwrite",
-        help="Flag to overwrite existing temporary geometry and geometry files. Default is False.",
-        type=str,
-        default="False",
+        help="Flag to overwrite existing temporary geometry and geometry files. Can be given alone (--overwrite) "
+        "or with a value (--overwrite True or --overwrite False). Default is False.",
+        type=pv_utils.str_to_bool,
+        nargs="?",
+        const=True,
+        default=False,
     )
     return parser
 
 
-def extract_geometry(input_file=None, output_directory="./", patches="group/wall", overwrite="False"):
+def extract_geometry(input_file=None, output_directory="./", patches="group/wall", overwrite=False):
     """
     Function to extract a geometry from an OpenFOAM mesh and write it as an
     STL.
@@ -78,49 +82,54 @@ def extract_geometry(input_file=None, output_directory="./", patches="group/wall
         "./".
     patches : str or list
         Patch name(s) to include in the geometry. Default is "group/wall".
-    overwrite : str
+    overwrite : bool
         Flag to overwrite existing temporary geometry and geometry files.
-        Default is False.
+        Strings such as "True" and "False" are also accepted. Default is False.
     """
-    # Check if exist exist
-    if glob.glob(output_directory + "/Temp*.stl") and overwrite != "True":
+    overwrite = pv_utils.str_to_bool(overwrite)
+
+    if input_file is None:
+        raise ValueError("Input file not set.")
+
+    temp_pattern = os.path.join(glob.escape(output_directory), "Temp*.stl")
+    temp_file_exists = bool(glob.glob(temp_pattern))
+    geometry_file = os.path.join(output_directory, "Geometry.stl")
+
+    # Check if files exist
+    if temp_file_exists and not overwrite:
         raise RuntimeError(
             "Temporary geometry files exist, remove all Temp<#>.stl files or run with overwrite set to True."
         )
-    elif glob.glob(output_directory + "/Temp*.stl"):
+    elif temp_file_exists:
         print("Warning: Overwriting existing temporary geometry files.")
 
-    if glob.glob(output_directory + "/Geometry.stl") and overwrite != "True":
+    if os.path.exists(geometry_file) and not overwrite:
         raise RuntimeError("Geometry file exists, remove the Geometry.stl file or run with overwrite=True.")
-    elif glob.glob(output_directory + "/Geometry.stl"):
+    elif os.path.exists(geometry_file):
         print("Warning: Overwriting existing geometry file.")
 
     # Import case
-    if input_file is None:
-        raise ValueError("Input file not set.")
-    paraviewfoam = paraview.OpenFOAMReader(
-        registrationName="paraview.foam", FileName=str(os.getcwd()) + "/{}".format(input_file)
-    )
+    paraviewfoam = paraview.OpenFOAMReader(registrationName="paraview.foam", FileName=os.path.abspath(input_file))
     paraviewfoam.MeshRegions = patches
 
     # Save walls to STLs
-    paraview.SaveData(output_directory + "/Temp.stl", proxy=paraviewfoam, FieldDataArrays=["CasePath"])
+    paraview.SaveData(os.path.join(output_directory, "Temp.stl"), proxy=paraviewfoam, FieldDataArrays=["CasePath"])
 
     # Close OpenFOAM case
     paraview.Delete(paraviewfoam)
     del paraviewfoam
 
     # Import STL files
-    temp_files = glob.glob(output_directory + "/Temp*.stl")
+    temp_files = glob.glob(temp_pattern)
     temp_STL = []
     for temp_file in temp_files:
-        temp_STL.append(paraview.STLReader(registrationName=temp_file, FileNames=[output_directory + "/" + temp_file]))
+        temp_STL.append(paraview.STLReader(registrationName=temp_file, FileNames=[temp_file]))
 
     # Append geometry
     appendGeometry1 = paraview.AppendGeometry(registrationName="AppendGeometry1", Input=temp_STL)
 
     # Save STL
-    paraview.SaveData(output_directory + "/Geometry.stl", proxy=appendGeometry1)
+    paraview.SaveData(geometry_file, proxy=appendGeometry1)
 
     # Destroy geometry
     paraview.Delete(appendGeometry1)
