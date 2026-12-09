@@ -103,7 +103,7 @@ def get_colors(style_name=None, rcParams=False):
         return get_colors_from_current_style(rcParams)
 
 
-def adjust_spines(ax=None, spines=["left", "bottom"], outward=True):
+def adjust_spines(ax=None, spines=None, outward=True):
     """
     Function to shift the axes/spines.
 
@@ -113,13 +113,15 @@ def adjust_spines(ax=None, spines=["left", "bottom"], outward=True):
         Figure axes to adjust. Default is None, which will pickup the current
         axes.
     spines : list
-        List of strings defining which spines to adjust. Default is left and
-        bottom.
+        List of strings defining which spines to adjust. Default is None,
+        which adjusts the left and bottom spines.
     outward : bool
-        Flag to shift spines outward. Default is False.
+        Flag to shift spines outward. Default is True.
     """
     if ax is None:
         ax = plt.gca()
+    if spines is None:
+        spines = ["left", "bottom"]
 
     # Loop over spines
     for loc, spine in ax.spines.items():
