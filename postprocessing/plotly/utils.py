@@ -33,7 +33,7 @@ def get_available_styles():
 
 def get_style(style_name="doumont-light"):
     """
-    Function to get the stylesheet that can be passed to plotly's style
+    Function to get the template that can be passed to plotly's template
     setting functions.
 
     Parameters
@@ -43,17 +43,29 @@ def get_style(style_name="doumont-light"):
 
     Returns
     -------
-    tuple of string and dict
-        The style string and dictionary (as a tuple) that can be passed to the
-        plotly template setting function.
+    dict or str
+        For styles included in this package, the template as a dictionary. For
+        any other style, the name of the built-in plotly template, which plotly
+        accepts anywhere a template is expected.
+
+    Raises
+    ------
+    ValueError
+        If the style is neither included in this package nor a built-in plotly
+        template.
     """
     # Check if the style exists locally and if so, return the style
     if style_name in get_available_styles():
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "styles", style_name + ".json")) as f:
             return json.load(f)
-    # If the style does not exist, assume it is a default plotly style
+    # If the style does not exist locally, it must be a built-in plotly template
+    elif style_name in pio.templates:
+        return style_name
     else:
-        return pio.templates.default
+        raise ValueError(
+            f"Style {style_name} not recognized, options are {get_available_styles()} or the names of the built-in "
+            "plotly templates."
+        )
 
 
 def get_colors(style_name=None, rcParams=False):
@@ -76,7 +88,7 @@ def get_colors(style_name=None, rcParams=False):
 
     def get_colors_from_current_template(template, rcParams=False):
         colorway = template.layout.colorway
-        color_names = template.layout.meta.get("color_names", {})
+        color_names = (template.layout.meta or {}).get("color_names", {})
 
         if len(colorway) != len(color_names):
             raise ValueError(
@@ -97,15 +109,16 @@ def get_colors(style_name=None, rcParams=False):
 
     if style_name:
         current_template = pio.templates.default
-        current_layout = pio.templates[current_template]
+        style = get_style(style_name)
 
-        pio.templates[style_name] = get_style(style_name)
-        pio.templates.default = style_name
-        colors = get_colors_from_current_template(pio.templates[style_name], rcParams)
-
-        pio.templates[current_template] = current_layout
-        pio.templates.default = current_template
-        return colors
+        # Temporarily make the requested template the default, restoring the original even if an error occurs
+        try:
+            if not isinstance(style, str):
+                pio.templates[style_name] = style
+            pio.templates.default = style_name
+            return get_colors_from_current_template(pio.templates[style_name], rcParams)
+        finally:
+            pio.templates.default = current_template
     else:
         return get_colors_from_current_template(pio.templates[pio.templates.default], rcParams)
 
