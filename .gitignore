@@ -10,7 +10,16 @@
 *input_data/*
 !input_data/get_data.sh
 
+# Python / Environment
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+uv.lock
+
 # Miscellaneous
+.DS_Store
 *.pyc
 *.pickle
 *.ipynb

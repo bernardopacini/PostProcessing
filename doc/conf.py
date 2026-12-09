@@ -10,6 +10,7 @@
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
+import datetime
 import os
 import sys
 from unittest.mock import MagicMock
@@ -24,7 +25,7 @@ sys.path.insert(0, os.path.abspath("."))
 # -- Project information -----------------------------------------------------
 
 project = "Post-Processing"
-copyright = "2024, Bernardo Pacini"
+copyright = f"2024-{datetime.date.today().year}, Bernardo Pacini"
 author = "Bernardo Pacini"
 
 # The full version, including alpha/beta/rc tags
