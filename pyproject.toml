@@ -8,7 +8,8 @@ dynamic = ["version"]
 description = "Tools for post-processing aerospace optimization problems."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.8"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
 authors = [
     { name = "Bernardo Pacini", email = "bpacini@umich.edu" },
 ]
@@ -16,15 +17,19 @@ keywords = [
     "post-processing",
 ]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [

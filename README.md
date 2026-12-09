@@ -17,11 +17,11 @@ This repository is a pure-Python package that can be installed using PIP.
 To install the package, the package and all dependencies, just the documentation dependencies, or just the style check dependencies, run one of the following commands:
 
 ```
-pip3 install .        # The package, with only required dependencies
-pip3 install .[all]   # The package and all dependencies
-pip3 install .[doc]   # The package and the optional documentation dependencies
-pip3 install .[test]  # The package and the optional testing dependencies
-pip3 install .[style] # The package and the optional style check dependencies
+pip3 install .          # The package, with only required dependencies
+pip3 install ".[all]"   # The package and all dependencies
+pip3 install ".[doc]"   # The package and the optional documentation dependencies
+pip3 install ".[test]"  # The package and the optional testing dependencies
+pip3 install ".[style]" # The package and the optional style check dependencies
 ```
 
 The package can also be installed in development mode using the `-e` flag.
@@ -46,5 +46,5 @@ Operating System Compatibility
 ------------------------------
 
 The code in this repository consists of several components that may or may not be compatible with individual systems.
-Ths code is developed and tested on Linux (using Ubuntu), but is also used regularly on MacOS.
-The Matplotlib and Plotly components of this package should be generally compatibile with many systems, but compatibility with tools like ParaView and TecPlot can be more challenging to configure.
+This code is developed and tested on Linux (using Ubuntu), but is also used regularly on MacOS.
+The Matplotlib and Plotly components of this package should be generally compatible with many systems, but compatibility with tools like ParaView and TecPlot can be more challenging to configure.
