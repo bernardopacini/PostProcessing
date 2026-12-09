@@ -39,14 +39,14 @@ def slices_cp_parser():
     parser.add_argument(
         "-i",
         "--input_file",
-        help="Relative path to input file.",
+        help="Path to input file.",
         type=str,
         default="",
     )
     parser.add_argument(
         "-o",
         "--output_directory",
-        help="Relative path to output directory. Default is ./",
+        help="Path to output directory. Default is ./",
         type=str,
         default="./",
     )
@@ -168,7 +168,7 @@ def slices_cp(
     """
     # Check if output directory exists
     if not os.path.isdir(output_directory):
-        raise RuntimeError("Output directory {} does not exist.".format(output_directory))
+        raise RuntimeError(f"Output directory {output_directory} does not exist.")
 
     # Check that slice locations were provided
     if x is None:
@@ -191,9 +191,7 @@ def slices_cp(
     x_slice = np.zeros((len(x), 3))
     for i in range(len(x)):
         if len(x[i]) != 3:
-            raise ValueError(
-                "All entries in x should be list of length 3, not {} with length {}.".format(x[i, :], len(x[i, :]))
-            )
+            raise ValueError(f"All entries in x should be list of length 3, not {x[i]} with length {len(x[i])}.")
 
         x_slice[i, :] = [x[i][0], x[i][1], x[i][2]]
     x = x_slice
@@ -201,9 +199,7 @@ def slices_cp(
     # Import case
     if input_file is None:
         raise ValueError("Input file not set.")
-    paraviewfoam = paraview.OpenFOAMReader(
-        registrationName="paraview.foam", FileName=str(os.getcwd()) + "/{}".format(input_file)
-    )
+    paraviewfoam = paraview.OpenFOAMReader(registrationName="paraview.foam", FileName=os.path.abspath(input_file))
     paraviewfoam.MeshRegions = patches
     paraviewfoam.CellArrays = ["p"]
 
@@ -261,7 +257,7 @@ def slices_cp(
             # Write CSV file
             fields = ["X", "Y", "CP"]
             results = np.stack((coords2D[:, 0], coords2D[:, 1], cp), axis=1)
-            with open(output_directory + name + "_" + str(i) + "_" + str(j) + ".csv", "w") as csvfile:
+            with open(os.path.join(output_directory, f"{name}_{i}_{j}.csv"), "w") as csvfile:
                 # creating a csv writer object
                 csvwriter = csv.writer(csvfile)
                 # writing the fields

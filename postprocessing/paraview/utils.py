@@ -1,4 +1,35 @@
+import warnings
 import numpy as np
+
+
+def str_to_bool(value):
+    """
+    Convert a boolean, or a string such as "True" or "false", to a boolean. This is useful as the ``type`` of a
+    command line argument, since ``bool("False")`` is True.
+
+    Parameters
+    ----------
+    value : bool or str
+        Value to convert. Strings are case insensitive and can be true/false, yes/no, y/n, t/f, or 1/0.
+
+    Returns
+    -------
+    bool
+        The corresponding boolean.
+
+    Raises
+    ------
+    ValueError
+        If the value is not a boolean or a recognized string.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        if value.strip().lower() in ("true", "t", "yes", "y", "1"):
+            return True
+        if value.strip().lower() in ("false", "f", "no", "n", "0"):
+            return False
+    raise ValueError(f"Cannot interpret {value!r} as a boolean, use True or False.")
 
 
 def sort_airfoil(coords, arclen):
@@ -161,6 +192,12 @@ def find_te(coords):
         Coordinates of the upper and lower surface TE points
     ndarray
         Indices of the upper and lower surface TE points
+
+    Notes
+    -----
+    Trailing edge candidates are points with an interior angle below 145 degrees. If more than two are found, the two
+    that are adjacent along the contour (with no other candidate between them) and have the largest X values are
+    selected.
     """
     theta = np.zeros(np.size(coords, 0))
     for i in range(np.size(coords, 0)):
@@ -186,10 +223,15 @@ def find_te(coords):
     if np.size(te_candidates) < 2:
         raise RuntimeError("Unable to find blunt trailing edge.")
     elif np.size(te_candidates) > 2:
-        print(
-            "Warning: found more than 2 trailing edge point candidates. Selecting the points with the largest X values."
+        warnings.warn(
+            "Found more than 2 trailing edge point candidates. Selecting the adjacent pair with the largest X values.",
+            UserWarning,
+            stacklevel=2,
         )
-        te_candidates = np.argsort(coords[te_candidates, 0])[-2:]
+        # Candidates are adjacent if no other candidate lies between them along the closed contour, so pair each
+        # candidate with the next one, and the last with the first. Keep the pair with the largest X values.
+        pairs = np.stack((te_candidates, np.roll(te_candidates, -1)), axis=1)
+        te_candidates = pairs[np.argmax(np.sum(coords[pairs, 0], axis=1))]
 
     if coords[te_candidates[0], 1] < coords[te_candidates[1], 1]:
         te_candidates = np.flip(te_candidates)

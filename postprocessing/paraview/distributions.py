@@ -41,14 +41,14 @@ def force_distribution_parser():
     parser.add_argument(
         "-i",
         "--input_file",
-        help="Relative path to input file.",
+        help="Path to input file.",
         type=str,
         default="",
     )
     parser.add_argument(
         "-o",
         "--output_directory",
-        help="Relative path to output directory. Default is ./",
+        help="Path to output directory. Default is ./",
         type=str,
         default="./",
     )
@@ -152,7 +152,7 @@ def force_distribution(
     """
     # Check if output directory exists
     if not os.path.isdir(output_directory):
-        raise RuntimeError("Output directory {} does not exist.".format(output_directory))
+        raise RuntimeError(f"Output directory {output_directory} does not exist.")
 
     # Generate direction vectors
     span_direction = utils.check_input_vector(span_direction, "span direction", check_norm=True)
@@ -160,9 +160,9 @@ def force_distribution(
 
     # Generate sample points
     if len(x_start) != 3:
-        raise ValueError("x_start should be list of length 3, not {} with length {}.".format(x_start, len(x_start)))
+        raise ValueError(f"x_start should be list of length 3, not {x_start} with length {len(x_start)}.")
     if len(x_end) != 3:
-        raise ValueError("x_end should be list of length 3, not {} with length {}.".format(x_end, len(x_end)))
+        raise ValueError(f"x_end should be list of length 3, not {x_end} with length {len(x_end)}.")
     x = np.array(
         [
             np.linspace(float(x_start[0]), float(x_end[0]), n_span),
@@ -174,9 +174,7 @@ def force_distribution(
     # Import case
     if input_file is None:
         raise ValueError("Input file not set.")
-    paraviewfoam = paraview.OpenFOAMReader(
-        registrationName="paraview.foam", FileName=str(os.getcwd()) + "/{}".format(input_file)
-    )
+    paraviewfoam = paraview.OpenFOAMReader(registrationName="paraview.foam", FileName=os.path.abspath(input_file))
     paraviewfoam.MeshRegions = patches
     paraviewfoam.CellArrays = ["forcePerS"]
 
@@ -206,8 +204,8 @@ def force_distribution(
             # Set calculator
             calculator1 = paraview.Calculator(registrationName="Calculator", Input=slice1)
             calculator1.ResultArrayName = "force_dot_dir"
-            calculator1.Function = "dot(forcePerS,{}*iHat + {}*jHat + {}*kHat)".format(
-                force_direction[0], force_direction[1], force_direction[2]
+            calculator1.Function = (
+                f"dot(forcePerS,{force_direction[0]}*iHat + {force_direction[1]}*jHat + {force_direction[2]}*kHat)"
             )
 
             # Integrate variables
@@ -231,7 +229,7 @@ def force_distribution(
         # Write CSV file
         fields = ["X", "Y", "Z", "Force"]
         results = np.stack((x[:, 0], x[:, 1], x[:, 2], force), axis=1)
-        with open(output_directory + name + "_" + str(i) + ".csv", "w") as csvfile:
+        with open(os.path.join(output_directory, f"{name}_{i}.csv"), "w") as csvfile:
             # creating a csv writer object
             csvwriter = csv.writer(csvfile)
             # writing the fields
@@ -266,14 +264,14 @@ def geometry_distribution_parser():
     parser.add_argument(
         "-i",
         "--input_file",
-        help="Relative path to input file.",
+        help="Path to input file.",
         type=str,
         default="",
     )
     parser.add_argument(
         "-o",
         "--output_directory",
-        help="Relative path to output directory. Default is ./",
+        help="Path to output directory. Default is ./",
         type=str,
         default="./",
     )
@@ -389,7 +387,7 @@ def geometry_distribution(
     """
     # Check if output directory exists
     if not os.path.isdir(output_directory):
-        raise RuntimeError("Output directory {} does not exist.".format(output_directory))
+        raise RuntimeError(f"Output directory {output_directory} does not exist.")
 
     # Generate direction vectors
     span_direction = utils.check_input_vector(span_direction, "span direction", check_norm=True)
@@ -398,9 +396,9 @@ def geometry_distribution(
 
     # Generate sample points
     if len(x_start) != 3:
-        raise ValueError("x_start should be list of length 3, not {} with length {}.".format(x_start, len(x_start)))
+        raise ValueError(f"x_start should be list of length 3, not {x_start} with length {len(x_start)}.")
     if len(x_end) != 3:
-        raise ValueError("x_end should be list of length 3, not {} with length {}.".format(x_end, len(x_end)))
+        raise ValueError(f"x_end should be list of length 3, not {x_end} with length {len(x_end)}.")
     x = np.array(
         [
             np.linspace(float(x_start[0]), float(x_end[0]), n_span),
@@ -412,9 +410,7 @@ def geometry_distribution(
     # Import case
     if input_file is None:
         raise ValueError("Input file not set.")
-    paraviewfoam = paraview.OpenFOAMReader(
-        registrationName="paraview.foam", FileName=str(os.getcwd()) + "/{}".format(input_file)
-    )
+    paraviewfoam = paraview.OpenFOAMReader(registrationName="paraview.foam", FileName=os.path.abspath(input_file))
     paraviewfoam.MeshRegions = patches
 
     # Read time data
@@ -475,7 +471,7 @@ def geometry_distribution(
         # Write CSV File
         fields = ["X", "Y", "Z", "Twist", "Chord", "Thickness"]
         results = np.stack((x[:, 0], x[:, 1], x[:, 2], twist, chord, thickness), axis=1)
-        with open(output_directory + name + "_" + str(i) + ".csv", "w") as csvfile:
+        with open(os.path.join(output_directory, f"{name}_{i}.csv"), "w") as csvfile:
             # creating a csv writer object
             csvwriter = csv.writer(csvfile)
             # writing the fields
